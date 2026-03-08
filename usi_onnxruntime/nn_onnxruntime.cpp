@@ -1,8 +1,8 @@
 ﻿#ifdef ONNXRUNTIME
 #include "nn_onnxruntime.h"
-#include <dml_provider_factory.h>
 
 #ifdef _WIN32
+#include <dml_provider_factory.h>
 #include <clocale>
 #include <cstdlib>
 #endif
@@ -12,7 +12,11 @@ NNOnnxRuntime::NNOnnxRuntime(const char* filename, const int gpu_id, const int m
 	Ort::SessionOptions session_options;
 	session_options.DisableMemPattern();
 	session_options.SetExecutionMode(ORT_SEQUENTIAL);
+#ifdef _WIN32
 	Ort::ThrowOnError(OrtSessionOptionsAppendExecutionProvider_DML(session_options, gpu_id));
+#else
+	// Use CPU provider on Linux
+#endif
 
 #ifdef _WIN32
 	std::setlocale(LC_ALL, ".OCP");
