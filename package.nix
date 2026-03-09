@@ -65,20 +65,19 @@ stdenv.mkDerivation (finalAttrs: {
     cp bin/usi $out/bin/hcpu_shogi
   '';
 
-  passthru.tests = {
-    usi = runCommand "${finalAttrs.pname}-test-usi" {
-      nativeBuildInputs = [ finalAttrs.finalPackage ];
-    } ''
-      # Test USI command
-      echo "usi" | hcpu_shogi | grep -q "usiok"
-      
-      # Test isready with model
-      (
-        echo "setoption name DNN_Model value ${model}/model_20230224.onnx"
-        echo "isready"
-      ) | hcpu_shogi | tee $out | grep -q "readyok"
-    '';
+  doInstallCheck = true;
+  installCheckPhase = ''
+    # Test USI command
+    echo "usi" | $out/bin/hcpu_shogi | grep -q "usiok"
+    
+    # Test isready with model
+    (
+      echo "setoption name DNN_Model value ${model}/model_20230224.onnx"
+      echo "isready"
+    ) | $out/bin/hcpu_shogi | grep -q "readyok"
+  '';
 
+  passthru.tests = {
     search = runCommand "${finalAttrs.pname}-test-search" {
       nativeBuildInputs = [ finalAttrs.finalPackage ];
     } ''
