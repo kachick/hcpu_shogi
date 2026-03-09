@@ -22,7 +22,6 @@ stdenv.mkDerivation (finalAttrs: {
       ./cppshogi
       ./usi
       ./usi_onnxruntime
-      ./package.nix
     ];
   };
 
