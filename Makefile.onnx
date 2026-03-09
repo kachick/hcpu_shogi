@@ -1,0 +1,39 @@
+CXX = g++
+CXXFLAGS = -std=c++17 -Ofast -fopenmp -DNDEBUG -DPV_MATE_SEARCH -DWIN_TYPE_DOUBLE -DMATE_SEARCH_DEPTH=5 -DTHREAD_POOL -DHAVE_SSE4 -DHAVE_SSE42 -DHAVE_BMI2 -DHAVE_AVX2 -msse4.2 -mbmi2 -mavx2 -DONNXRUNTIME
+LDFLAGS = -lpthread -lonnxruntime -flto
+
+INCLUDES = -Iusi -Icppshogi -Iusi_onnxruntime
+
+# Explicit source list to avoid including python modules or tensorrt code
+CPPSHOGI_SOURCES = bitboard.cpp book.cpp common.cpp cppshogi.cpp generateMoves.cpp hand.cpp init.cpp move.cpp mt64bit.cpp position.cpp search.cpp square.cpp usi.cpp dtype.cpp
+USI_SOURCES = main.cpp dfpn.cpp Message.cpp UctSearch.cpp Node.cpp PvMateSearch.cpp
+ONNX_SOURCES = nn_onnxruntime.cpp
+
+OBJS = $(addprefix obj/, $(CPPSHOGI_SOURCES:.cpp=.o)) \
+       $(addprefix obj/, $(USI_SOURCES:.cpp=.o)) \
+       $(addprefix obj/, $(ONNX_SOURCES:.cpp=.o))
+
+TARGET = bin/hcpu_shogi
+
+all: $(TARGET)
+
+$(TARGET): $(OBJS)
+	@mkdir -p bin
+	$(CXX) -o $@ $^ $(LDFLAGS) $(CXXFLAGS)
+
+obj/%.o: cppshogi/%.cpp
+	@mkdir -p obj
+	$(CXX) $(CXXFLAGS) $(INCLUDES) -c $< -o $@
+
+obj/%.o: usi/%.cpp
+	@mkdir -p obj
+	$(CXX) $(CXXFLAGS) $(INCLUDES) -Icppshogi -Iusi_onnxruntime -c $< -o $@
+
+obj/%.o: usi_onnxruntime/%.cpp
+	@mkdir -p obj
+	$(CXX) $(CXXFLAGS) $(INCLUDES) -Icppshogi -c $< -o $@
+
+clean:
+	rm -rf obj bin
+
+.PHONY: all clean
