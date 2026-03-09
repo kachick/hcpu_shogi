@@ -8,14 +8,15 @@
 }:
 
 let
+  version = "20230224";
   model = fetchzip {
-    url = "https://github.com/toame/hcpu_shogi/releases/download/20230224/model-20230224.zip";
+    url = "https://github.com/toame/hcpu_shogi/releases/download/${version}/model-${version}.zip";
     hash = "sha256-Lptn2gQibEOf/qY5LO3V07o2RbImbsfCmtJUyh3kAEU=";
   };
 in
 stdenv.mkDerivation (finalAttrs: {
   pname = "hcpu-shogi";
-  version = "20230224";
+  inherit version;
 
   src = lib.fileset.toSource {
     root = ./.;
@@ -65,7 +66,7 @@ stdenv.mkDerivation (finalAttrs: {
     cp bin/usi $out/bin/hcpu_shogi
 
     mkdir -p $out/share/hcpu-shogi
-    cp ${model}/model_20230224.onnx $out/share/hcpu-shogi/
+    cp ${model}/model_${version}.onnx $out/share/hcpu-shogi/
   '';
 
   doInstallCheck = true;
@@ -75,7 +76,7 @@ stdenv.mkDerivation (finalAttrs: {
 
     # Test isready with model
     (
-      echo "setoption name DNN_Model value $out/share/hcpu-shogi/model_20230224.onnx"
+      echo "setoption name DNN_Model value $out/share/hcpu-shogi/model_${version}.onnx"
       echo 'isready'
     ) | $out/bin/hcpu_shogi | grep -q 'readyok'
   '';
@@ -89,7 +90,7 @@ stdenv.mkDerivation (finalAttrs: {
         ''
           # Test if the engine can actually generate a move
           (
-            echo "setoption name DNN_Model value ${finalAttrs.finalPackage}/share/hcpu-shogi/model_20230224.onnx"
+            echo "setoption name DNN_Model value ${finalAttrs.finalPackage}/share/hcpu-shogi/model_${version}.onnx"
             echo 'isready'
             echo 'position startpos'
             echo 'go movetime 1000'
