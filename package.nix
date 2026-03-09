@@ -16,7 +16,15 @@ stdenv.mkDerivation (finalAttrs: {
   pname = "hcpu_shogi";
   version = "0.1.0";
 
-  src = ./.;
+  src = lib.fileset.toSource {
+    root = ./.;
+    fileset = lib.fileset.unions [
+      ./cppshogi
+      ./usi
+      ./usi_onnxruntime
+      ./package.nix
+    ];
+  };
 
   nativeBuildInputs = [ gcc ];
   buildInputs = [ onnxruntime ];
