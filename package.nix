@@ -70,6 +70,20 @@ stdenv.mkDerivation (finalAttrs: {
         echo "isready"
       ) | hcpu_shogi | tee $out | grep -q "readyok"
     '';
+
+    search = runCommand "${finalAttrs.pname}-test-search" {
+      nativeBuildInputs = [ finalAttrs.finalPackage ];
+    } ''
+      # Test if the engine can actually generate a move
+      (
+        echo "setoption name DNN_Model value ${model}/model_20230224.onnx"
+        echo "isready"
+        echo "position startpos"
+        echo "go movetime 1000"
+        sleep 2
+        echo "quit"
+      ) | hcpu_shogi | tee $out | grep -q "bestmove"
+    '';
   };
 
   meta = with lib; {
