@@ -270,3 +270,8 @@ ModelManifest.xml
 /dlshogi/*.kif
 /dlshogi/*.bat
 /dlshogi/*.hcp
+
+# Nix / direnv
+/result
+/result-*
+/.direnv/
