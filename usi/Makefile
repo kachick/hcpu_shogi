@@ -1,4 +1,4 @@
-﻿CC = g++
+CC = g++
 MATE_SEARCH_DEPTH = 5
 CFLAGS = -std=c++17 -Wextra -Ofast -MMD -MP -fopenmp -DPV_MATE_SEARCH -DWIN_TYPE_DOUBLE -DMATE_SEARCH_DEPTH=$(MATE_SEARCH_DEPTH) -DTHREAD_POOL -DNDEBUG -DHAVE_SSE4 -DHAVE_SSE42 -DHAVE_BMI2 -msse4.2 -mbmi2 -DHAVE_AVX2 -mavx2
 LDFLAGS = -lpthread -lnvinfer -lnvparsers -lnvonnxparser -lcudart -flto
@@ -14,11 +14,23 @@ objects = $(addprefix obj/, $(sources:.cpp=.o))
 cppshogi_objects = $(addprefix obj/, $(cppshogi_sources:.cpp=.o))
 cuda_objects = $(addprefix obj/, $(cuda_sources:.cu=.o))
 
+ifeq ($(ONNXRUNTIME),1)
+	CFLAGS := $(filter-out -DTHREAD_POOL, $(CFLAGS)) -DONNXRUNTIME
+	LDFLAGS = -lpthread -lonnxruntime -flto
+	INCLUDE = -I../usi -I../cppshogi -I../cppshogi -I../usi_onnxruntime
+	sources := $(filter-out nn_tensorrt.cpp, $(sources)) nn_onnxruntime.cpp
+	cuda_objects = 
+endif
+
 $(target): $(objects) $(cppshogi_objects) $(cuda_objects)
 	@[ -d bin ] || mkdir -p bin
 	$(CC) -o $@ $^ $(LIB) $(LDFLAGS) $(CFLAGS)
 
 obj/%.o: %.cpp
+	@[ -d obj ] || mkdir -p obj
+	$(CC) $(CFLAGS) $(INCLUDE) -o $@ -c $<
+
+obj/nn_onnxruntime.o: ../usi_onnxruntime/nn_onnxruntime.cpp
 	@[ -d obj ] || mkdir -p obj
 	$(CC) $(CFLAGS) $(INCLUDE) -o $@ -c $<
 
